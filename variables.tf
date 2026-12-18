@@ -141,10 +141,9 @@ variable "tags" {
 # Add these variables to your existing variables.tf
 
 variable "grafana_admin_password" {
-  description = "Grafana admin password"
+  description = "Grafana admin password. Required: set it in terraform.tfvars (see terraform.tfvars.example) or via TF_VAR_grafana_admin_password."
   type        = string
   sensitive   = true
-  default     = "ChangeMe123!"
 }
 
 variable "enable_argocd" {

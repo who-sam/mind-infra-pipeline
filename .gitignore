@@ -1,4 +1,16 @@
+# Terraform working directories
+.terraform/
 **/.terraform/*
-# .tfstate files
-*.tfstate
-*.tfstate.
+
+# State files (state lives in the S3 backend; never commit local copies)
+*.tfstate*
+
+# Saved plans
+tfplan
+*.tfplan
+
+# Variable files can contain account IDs and secrets.
+# Commit only the sanitized example.
+*.tfvars
+*.tfvars.json
+!*.tfvars.example

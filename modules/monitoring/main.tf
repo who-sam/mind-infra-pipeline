@@ -48,7 +48,7 @@ resource "helm_release" "kube_prometheus_stack" {
   }
 
   # Grafana configuration
-  set {
+  set_sensitive {
     name  = "grafana.adminPassword"
     value = var.grafana_admin_password
   }
@@ -104,9 +104,9 @@ resource "kubernetes_config_map" "grafana_dashboards" {
   }
 
   data = {
-    "mind-app-dashboard.json"      = file("${path.module}/dashboards/mind-app-dashboard.json")
-    "mind-notes-dashboard.json"    = file("${path.module}/dashboards/mind-notes-dashboard.json")
-    "mind-auth-dashboard.json"     = file("${path.module}/dashboards/mind-auth-dashboard.json")
+    "mind-app-dashboard.json"   = file("${path.module}/dashboards/mind-app-dashboard.json")
+    "mind-notes-dashboard.json" = file("${path.module}/dashboards/mind-notes-dashboard.json")
+    "mind-auth-dashboard.json"  = file("${path.module}/dashboards/mind-auth-dashboard.json")
   }
 
   depends_on = [helm_release.kube_prometheus_stack]

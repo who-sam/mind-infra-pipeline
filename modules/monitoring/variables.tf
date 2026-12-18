@@ -31,10 +31,9 @@ variable "prometheus_storage_size" {
 }
 
 variable "grafana_admin_password" {
-  description = "Grafana admin password"
+  description = "Grafana admin password (passed to the chart via set_sensitive; no default on purpose)"
   type        = string
   sensitive   = true
-  default     = "admin123"
 }
 
 variable "grafana_service_type" {

@@ -82,7 +82,8 @@ grafana:
   
   replicas: 1
   
-  adminPassword: admin123
+  # adminPassword is injected by Terraform (set_sensitive, var.grafana_admin_password).
+  # Do not hardcode it here.
   
   persistence:
     enabled: true
