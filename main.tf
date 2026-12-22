@@ -57,7 +57,7 @@ terraform {
 # VPC Module
 module "vpc" {
   source = "./modules/vpc"
-  
+
   project_name         = var.project_name
   environment          = var.environment
   vpc_cidr             = var.vpc_cidr
@@ -74,11 +74,11 @@ module "vpc" {
 # IAM Module
 module "iam" {
   source = "./modules/iam"
-  
+
   project_name = var.project_name
   environment  = var.environment
   tags         = var.tags
-  
+
   # Pass through the additional IAM users/roles
   additional_iam_users = var.additional_iam_users
   additional_iam_roles = var.additional_iam_roles
@@ -87,7 +87,7 @@ module "iam" {
 # Security Groups Module
 module "security_groups" {
   source = "./modules/security-groups"
-  
+
   project_name    = var.project_name
   environment     = var.environment
   vpc_id          = module.vpc.vpc_id
@@ -99,7 +99,7 @@ module "security_groups" {
 # EKS Module
 module "eks" {
   source = "./modules/eks"
-  
+
   project_name              = var.project_name
   environment               = var.environment
   cluster_version           = var.cluster_version
@@ -123,16 +123,12 @@ module "eks" {
 # ArgoCD Module
 module "argocd" {
   source = "./modules/argocd"
-  
-  providers = {
-    kubernetes = kubernetes.eks
-    helm       = helm.eks
-  }
-  
+  count  = var.enable_argocd ? 1 : 0
+
   argocd_namespace     = var.argocd_namespace
   argocd_chart_version = var.argocd_chart_version
   argocd_service_type  = var.argocd_service_type
-  
+
   depends_on = [
     module.eks,
     kubernetes_config_map_v1_data.aws_auth
@@ -142,20 +138,16 @@ module "argocd" {
 # Monitoring Module
 module "monitoring" {
   source = "./modules/monitoring"
-  
-  providers = {
-    kubernetes = kubernetes.eks
-    helm       = helm.eks
-  }
-  
-  monitoring_namespace      = var.monitoring_namespace
+  count  = var.enable_monitoring ? 1 : 0
+
+  monitoring_namespace     = var.monitoring_namespace
   app_namespace            = var.app_namespace
   prometheus_chart_version = var.prometheus_chart_version
   prometheus_retention     = var.prometheus_retention
   prometheus_storage_size  = var.prometheus_storage_size
   grafana_admin_password   = var.grafana_admin_password
   grafana_service_type     = var.grafana_service_type
-  
+
   depends_on = [
     module.eks,
     kubernetes_config_map_v1_data.aws_auth
@@ -178,8 +170,6 @@ data "aws_eks_cluster_auth" "cluster" {
 # ============================================================================
 
 resource "kubernetes_config_map_v1_data" "aws_auth" {
-  provider = kubernetes.eks
-  
   metadata {
     name      = "aws-auth"
     namespace = "kube-system"
@@ -201,7 +191,7 @@ resource "kubernetes_config_map_v1_data" "aws_auth" {
       # Additional IAM roles from variables
       var.additional_iam_roles
     ))
-    
+
     # Additional IAM users from variables
     mapUsers = yamlencode(var.additional_iam_users)
   }

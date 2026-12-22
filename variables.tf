@@ -138,8 +138,6 @@ variable "tags" {
 }
 
 
-# Add these variables to your existing variables.tf
-
 variable "grafana_admin_password" {
   description = "Grafana admin password. Required: set it in terraform.tfvars (see terraform.tfvars.example) or via TF_VAR_grafana_admin_password."
   type        = string
@@ -168,4 +166,46 @@ variable "monitoring_namespace" {
   description = "Namespace for monitoring stack"
   type        = string
   default     = "monitoring"
+}
+
+variable "argocd_chart_version" {
+  description = "argo-cd Helm chart version"
+  type        = string
+  default     = "5.51.6"
+}
+
+variable "argocd_service_type" {
+  description = "Service type for the ArgoCD server"
+  type        = string
+  default     = "LoadBalancer"
+}
+
+variable "app_namespace" {
+  description = "Application namespace to monitor"
+  type        = string
+  default     = "notes-app"
+}
+
+variable "prometheus_chart_version" {
+  description = "kube-prometheus-stack Helm chart version"
+  type        = string
+  default     = "55.5.0"
+}
+
+variable "prometheus_retention" {
+  description = "Prometheus data retention period"
+  type        = string
+  default     = "15d"
+}
+
+variable "prometheus_storage_size" {
+  description = "Prometheus storage size"
+  type        = string
+  default     = "50Gi"
+}
+
+variable "grafana_service_type" {
+  description = "Service type for Grafana"
+  type        = string
+  default     = "LoadBalancer"
 }

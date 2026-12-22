@@ -54,15 +54,13 @@ output "configure_kubectl" {
 }
 
 
-# Add these outputs to your existing outputs.tf
-
 output "argocd_info" {
   description = "ArgoCD access information"
   value = var.enable_argocd ? {
-    namespace       = module.argocd[0].argocd_namespace
-    server_url      = module.argocd[0].argocd_server_url
-    admin_user      = "admin"
-    admin_password  = module.argocd[0].argocd_admin_password
+    namespace      = module.argocd[0].argocd_namespace
+    server_url     = module.argocd[0].argocd_server_url
+    admin_user     = "admin"
+    admin_password = module.argocd[0].argocd_admin_password
   } : null
   sensitive = true
 }
@@ -70,21 +68,16 @@ output "argocd_info" {
 output "monitoring_info" {
   description = "Monitoring stack access information"
   value = var.enable_monitoring ? {
-    namespace       = module.monitoring[0].monitoring_namespace
-    prometheus_url  = module.monitoring[0].prometheus_url
-    grafana_url     = module.monitoring[0].grafana_url
-    grafana_user    = module.monitoring[0].grafana_admin_user
+    namespace      = module.monitoring[0].monitoring_namespace
+    prometheus_url = module.monitoring[0].prometheus_url
+    grafana_url    = module.monitoring[0].grafana_url
+    grafana_user   = module.monitoring[0].grafana_admin_user
   } : null
-}
-
-output "kubectl_config_command" {
-  description = "Command to configure kubectl"
-  value       = "aws eks update-kubeconfig --region ${var.region} --name ${module.eks.cluster_name}"
 }
 
 output "access_services_commands" {
   description = "Commands to access services"
-  value = <<-EOT
+  value       = <<-EOT
     # Get ArgoCD URL:
     kubectl get svc argocd-server -n argocd -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'
     
@@ -101,8 +94,8 @@ output "access_services_commands" {
 
 output "argocd_login_command" {
   description = "Command to login to ArgoCD CLI"
-  value = var.enable_argocd ? "argocd login $(kubectl get svc argocd-server -n argocd -o jsonpath='{.status.loadBalancer.ingress[0].hostname}') --username admin --password $(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath=\"{.data.password}\" | base64 -d)" : null
-  sensitive = true
+  value       = var.enable_argocd ? "argocd login $(kubectl get svc argocd-server -n argocd -o jsonpath='{.status.loadBalancer.ingress[0].hostname}') --username admin --password $(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath=\"{.data.password}\" | base64 -d)" : null
+  sensitive   = true
 }
 
 output "eks_cluster_info" {
@@ -117,8 +110,8 @@ output "eks_cluster_info" {
 output "vpc_info" {
   description = "VPC information"
   value = {
-    vpc_id     = module.vpc.vpc_id
-    vpc_cidr   = module.vpc.vpc_cidr
+    vpc_id          = module.vpc.vpc_id
+    vpc_cidr        = module.vpc.vpc_cidr
     private_subnets = module.vpc.private_subnet_ids
     public_subnets  = module.vpc.public_subnet_ids
   }

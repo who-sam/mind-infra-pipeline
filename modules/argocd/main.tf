@@ -19,8 +19,8 @@ resource "kubernetes_namespace" "argocd" {
   metadata {
     name = var.argocd_namespace
     labels = {
-      name        = var.argocd_namespace
-      managed-by  = "terraform"
+      name       = var.argocd_namespace
+      managed-by = "terraform"
     }
   }
 }
